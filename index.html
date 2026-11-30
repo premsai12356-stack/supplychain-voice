@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f2"><meta name="description" content="Voice-first receiving discrepancy reporting for warehouse teams.">
+  <title>SupplyChain Voice — Receiving</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#receive-view" data-view="receive" aria-label="SupplyChain Voice home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4.5 7.8 12 12l7.5-4.2M12 12v8.5M8 5.3l8 4.5"/></svg></span><span>SupplyChain <b>Voice</b></span></a>
+    <nav aria-label="Primary"><button class="nav-link active" data-view="receive">Receive</button><button class="nav-link" data-view="dashboard">Manager dashboard <span id="nav-count" class="nav-count">0</span></button></nav>
+  </header>
+  <main id="receive-view" class="page">
+    <div id="storage-warning" class="storage-warning" role="alert" hidden></div>
+    <div class="page-heading"><div><div class="breadcrumb">WAREHOUSE <span>/</span> INBOUND RECEIVING</div><h1>Receive a delivery</h1><p>Select its purchase order, then report what arrived.</p><p id="receive-demo-disclosure" class="demo-disclosure"></p></div></div>
+    <div class="workflow" id="receiving-workflow" aria-label="Receiving steps"><div class="step current" data-flow-step="1" aria-current="step"><span>1</span><b>Purchase order</b></div><i></i><div class="step" data-flow-step="2"><span>2</span><b>Report</b></div><i></i><div class="step" data-flow-step="3"><span>3</span><b>Check quantities</b></div></div>
+    <div class="work-grid">
+      <section class="panel po-panel" aria-labelledby="po-heading">
+        <div class="panel-head"><div><h2 id="po-heading">PO-1024</h2><label class="po-select-label" for="po-select">Select purchase order</label><select id="po-select" aria-label="Select purchase order"></select></div><span class="tag" id="po-state">Demo data · no live PO status</span></div>
+        <div class="supplier"><div class="supplier-icon" id="supplier-initial">A</div><div><strong id="supplier-name">ABC Suppliers</strong><span id="supplier-location">Supplier · Bengaluru, KA</span></div><span class="due" id="supplier-due">Due Nov 30, 2026</span></div>
+        <div class="po-meta"><div><span>DELIVERY</span><b id="po-delivery">Nov 30, 2026</b></div><div><span>DOCK</span><b id="po-dock">Dock 04</b></div><div><span>LINE ITEMS</span><b id="po-line-count">2 items</b></div></div>
+        <div class="table-wrap"><table><thead><tr><th>ITEM</th><th>SKU</th><th>ORDERED</th></tr></thead><tbody id="po-lines"></tbody></table></div>
+        <label class="item-select-label" for="line-select">Item on this delivery</label><select id="line-select" class="line-select"></select>
+        <div class="po-note"><span class="note-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span><span>Check the received count and note any damaged units before submitting.</span></div>
+      </section>
+      <section class="panel report-panel" aria-labelledby="report-heading">
+        <div class="report-top"><div><div class="eyebrow">INBOUND INCIDENT</div><h2 id="report-heading">Report what arrived</h2></div><div class="lang-select"><label for="language">Speech language</label><select id="language"><option value="en-IN">English</option><option value="te-IN">తెలుగు · Telugu</option><option value="hi-IN">हिन्दी · Hindi</option></select></div></div>
+        <p id="report-order-context" class="report-order-context" aria-live="polite"></p>
+        <div class="voice-box-anchor" id="voice-box-anchor"></div>
+        <div class="voice-box" id="voice-box" data-state="idle">
+          <div class="voice-row"><button id="record" class="record-button" aria-label="Start recording" aria-pressed="false"><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg><svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><div><strong id="record-title">Tap to speak</strong><span id="record-hint">Speak naturally in your language. Tap when you're ready.</span></div><span class="voice-pulse" id="voice-live" aria-hidden="true" hidden></span></div>
+          <div id="voice-status" class="voice-status" data-state="info" aria-live="polite"></div>
+          <div id="live-transcript" class="live-transcript" role="group" aria-label="Live transcript" hidden><span id="live-transcript-label" class="live-transcript-label">Recognized so far</span><p><span id="live-final"></span><span id="live-interim" class="live-interim"></span><span id="live-placeholder" class="live-placeholder" hidden>Listening for speech…</span></p></div>
+          <button id="retry-voice" class="secondary-button retry-voice" type="button" hidden>Try microphone again</button>
+          <div class="voice-divider"><span>OR TYPE A TRANSCRIPT</span></div>
+          <label for="transcript" class="transcript-label">Transcript <span id="transcript-source">Typed text · not extracted</span></label>
+          <textarea id="transcript" rows="4" placeholder="Example: We expected 100 boxes, but only 95 arrived. Eight are damaged."></textarea>
+          <div id="original-transcript-note" class="original-transcript-note" hidden><strong>Original recognized wording</strong><p id="original-transcript-text"></p></div>
+          <div class="sample-row"><span>Use a sample (not voice):</span><button class="sample-link" data-sample="en">English sample</button><button class="sample-link" data-sample="te">తెలుగు + English</button><button class="sample-link" data-sample="hi">हिन्दी + English</button></div>
+          <button id="extract-transcript" class="primary-button desktop-extract-button" type="button">Extract quantities</button>
+        </div>
+        <div id="quantity-review" class="quantity-review">
+          <div class="transcript-preview"><div><strong>Transcript for extraction</strong><p id="review-transcript">No transcript entered.</p></div><button id="edit-transcript" class="text-button" type="button">Edit transcript</button></div>
+          <div id="original-transcript-review" class="original-transcript-note original-transcript-review" hidden><strong>Original recognized wording</strong><p id="original-transcript-review-text"></p></div>
+          <div class="quantity-head"><div><h3>Check the quantities</h3><p>Expected comes from the PO. Missing and usable are calculated.</p></div><span id="extract-tag" class="auto-tag">Not extracted</span></div>
+          <div class="quantity-grid"><label>Expected <span>from PO</span><input id="expected" type="number" min="1" step="1" readonly></label><label>Received <span>counted</span><input id="received" type="number" min="0" step="1" placeholder="—"></label><label>Damaged <span>unusable</span><input id="damaged" type="number" min="0" step="1" placeholder="—"></label></div>
+          <label class="wrong-item-toggle"><input id="wrong-item" type="checkbox"> The delivered item does not match this PO line</label>
+          <label id="actual-item-wrap" class="actual-item-wrap" for="actual-item" hidden>Describe the item received<input id="actual-item" type="text" maxlength="160" placeholder="Name, SKU, or a short description"></label>
+          <div id="calc" class="calc-bar" aria-live="polite"><div><span>Missing</span><b id="missing">—</b></div><div id="overage-group" hidden><span>Overage</span><b id="overage">0</b></div><div class="calc-divider"></div><div><span>Usable</span><b id="usable">—</b></div><div id="calc-unit" class="calc-units">units</div></div>
+          <div id="extract-status" class="extract-status" aria-live="polite">Choose voice, type a transcript, or enter counts manually.</div>
+          <div id="validation" class="validation" role="alert" hidden></div>
+          <div class="actions"><span class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Saved in this browser</span><button id="review" class="primary-button" type="button">Continue to confirmation</button></div>
+        </div>
+      </section>
+    </div>
+    <div class="mobile-actions" id="mobile-actions"><button id="mobile-secondary" class="secondary-button" type="button" hidden></button><button id="mobile-primary" class="primary-button" type="button">Continue to report</button></div>
+    <footer class="footer"><span>SupplyChain Voice</span><span>Counts require employee review before submission</span></footer>
+  </main>
+  <main id="dashboard-view" class="page" hidden>
+    <div id="dashboard-storage-warning" class="storage-warning" role="alert" hidden></div>
+    <div class="page-heading"><div><div class="breadcrumb">WAREHOUSE <span>/</span> OPERATIONS</div><h1>Incident dashboard</h1><p>View incident reports saved in this browser profile.</p><p id="dashboard-demo-disclosure" class="demo-disclosure"></p></div><button class="secondary-button" data-view="receive">＋ New report</button></div>
+    <section class="dashboard-stats" aria-label="Incident summary"><div><span>TOTAL INCIDENTS</span><strong id="stat-total">0</strong></div><div><span>OPEN</span><strong id="stat-open">0</strong></div><div><span>RESOLVED</span><strong id="stat-resolved">0</strong></div><div><span>UNITS MISSING</span><strong id="stat-missing">0</strong></div><div><span>UNITS DAMAGED</span><strong id="stat-damaged">0</strong></div></section>
+    <section class="panel incidents-panel"><div class="panel-head"><div><div class="eyebrow">INBOUND EXCEPTIONS</div><h2>Recent incidents</h2></div><span class="tag" id="incident-total">0 reports</span></div><div id="incident-list"></div></section>
+    <footer class="footer"><span>SupplyChain Voice</span></footer>
+  </main>
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title"><form method="dialog"><button class="dialog-close" aria-label="Close confirmation">×</button></form><div class="dialog-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></div><h2 id="confirm-title">Confirm incident details</h2><p>Check the incident details and enter your name before submitting.</p><label class="employee-label" for="employee">Your name</label><input id="employee" autocomplete="name" maxlength="80" aria-describedby="employee-help" placeholder="Enter your name" required><span id="employee-help" class="employee-help">Saved with this incident for the manager.</span><h3 class="summary-heading">Report summary</h3><div id="confirm-summary" class="confirm-summary"></div><div id="submit-error" class="validation" role="alert" aria-live="assertive" hidden></div><div class="dialog-actions"><button id="cancel-review" class="secondary-button" type="button">Back to quantity check</button><button id="submit-incident" class="primary-button" type="button">Submit incident</button></div></dialog>
+  <dialog id="success-dialog" class="success-dialog" aria-labelledby="success-title"><div class="success-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></div><h2 id="success-title">Incident successfully reported</h2><p id="success-message">The incident is saved in this browser. The inventory manager can open it from the dashboard in this same browser profile.</p><div id="success-summary" class="success-summary"></div><button id="success-dashboard" class="primary-button" type="button">Open manager dashboard</button></dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="detail-head"><div><div class="eyebrow">RECEIVING INCIDENT</div><h2 id="detail-title">Incident details</h2></div><button id="close-detail" class="dialog-close" aria-label="Close details">×</button></div><div id="detail-body"></div><div class="detail-status"><p id="detail-status-copy" role="status"></p><button id="resolve-incident" class="primary-button" type="button">Resolve incident</button></div></dialog>
+  <dialog id="voice-dialog" class="voice-dialog" aria-labelledby="voice-dialog-title" aria-modal="true">
+    <div class="voice-dialog-shell">
+      <header class="voice-dialog-header">
+        <div><h2 id="voice-dialog-title">Shipment voice report</h2><p id="voice-dialog-context"></p></div>
+        <button id="voice-dialog-close" class="voice-dialog-close" type="button" aria-label="Close voice recording" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div id="voice-dialog-slot"></div>
+      <div class="voice-dialog-footer"><button id="voice-dialog-done" class="primary-button" type="button" hidden>Done</button></div>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>
